@@ -1,5 +1,7 @@
 # Public-source publication safeguards
 
+> Historical original-preview checklist, retained as evidence of that milestone, not the current CI state. See [capability status](FEATURE_STATUS.md), the public release and live workflow results for the current state.
+
 ## Developer preview gates
 
 - [x] Public product lives in an independent repository, not the production Teselia Git history.

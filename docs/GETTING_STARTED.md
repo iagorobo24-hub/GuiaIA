@@ -1,127 +1,74 @@
-# Getting Started with GuiaIA
+# Getting started with GuiaIA
 
-GuiaIA is an independent, verifiable AI companion, world observer, and development assistant for Minecraft Java 1.21.1 / Fabric.
+[English README](../README.md) · [README en español](../README.es.md) · [Capability status](FEATURE_STATUS.md)
 
----
+Choose the smallest route that answers your question. The public source is a developer preview; do not treat an isolated QA report as production or multiplayer acceptance.
 
-## 1. Prerequisites
+## 1. Offline demo (recommended first)
 
-- **Java**: JRE or JDK 21 (required by Minecraft 1.21.1 and Fabric Loader).
-- **Node.js**: v22.0.0 or higher (v24 LTS recommended).
-- **Python**: 3.11 or higher (3.12 recommended).
-- **Minecraft Server**: Fabric 1.21.1 server launcher with:
-  - Fabric Loader `0.19.5`
-  - Fabric API `0.116.17+1.21.1`
-  - `guiaia-world-observer-0.1.0-alpha.1.jar`
+Requirements: Git and Python **3.11+**. Nothing else is needed for this route.
 
----
-
-## 2. Installation & Setup
-
-### Clone Repository
-```bash
+```sh
 git clone https://github.com/iagorobo24-hub/GuiaIA.git
 cd GuiaIA
+python -I -B examples/offline_demo.py
 ```
 
-### Install Companion Dependencies
-```bash
+This works without package installation on Windows, Linux and macOS with the corresponding Python launcher. It calls the actual MCP handler using memory streams, reads the shipped synthetic JSON fixture, and verifies that a plan is not executed and a rejected request performs no action. The script prints JSON and fails with a non-zero exit if its no-execution contract is violated. No server, credential, port, account or game directory is used. It is labelled `PASS SIMULADO`.
+
+Expected: `protocol: 2025-11-25`, five tools, `metrics_live: false`, `production_changes: 0`, `executed: false`, `unsupported_command_denied: true`. The report is deterministic; it is not a benchmark of any real world.
+
+## 2. Read-only MCP integration and Python tests
+
+Install into a project-local virtual environment if you want to connect an MCP client or run regression tests:
+
+```sh
+python -m venv .venv
+# POSIX: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install .
+python -m unittest discover -s tests -v
+```
+
+The Python package has no runtime dependencies outside the standard library; package installation can need build dependencies. For a build-free local test, set `PYTHONPATH` to `src` (PowerShell `$env:PYTHONPATH = "src"`; POSIX `PYTHONPATH=src`) then run `python -B -m unittest discover -s tests -v`.
+
+Follow [MCP configuration](MCP_USAGE.md) to start the local stdio gateway from your client. Start with the synthetic JSON rather than a real server. Simulator tests and all status reports distinguish actual/live values from unavailable data.
+
+## 3. Companion development (Node, no game required for ordinary tests)
+
+The companion package declares **Node.js 22+**. Use a supported Node version, a checkout of this repository, and the pinned npm lockfile. No globally installed modules are required.
+
+```sh
 cd companion
-npm install
-cd ..
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
 ```
 
-### Configure Python Environment
-The core MCP gateway and diagnostic tools rely on Python standard library modules with strict type validation:
-```bash
-# Set PYTHONPATH to include src and scripts
-# On Windows PowerShell:
-$env:PYTHONPATH = "src;scripts"
+`npm ci` can require downloads from the configured npm registry on first use; `--ignore-scripts` matches the companion CI. Do not equate these Node tests with a real Minecraft session. Any hardware-dependent tests that are skipped need explicit separate acceptance. The runner reports the current local counts.
 
-# On Linux / macOS:
-export PYTHONPATH="src:scripts"
-```
+To inspect the CLI's actual options, after installing dependencies run `node src/cli_v1.js --help`. This does not connect to a server. The interactive CLI uses an opt-in `--dashboard` (default loopback port 8080), not a public HTTP service. Never expose the dashboard or use an untrusted public server.
 
----
+See the [companion README](../companion/README.md) for historical laboratory progress and [V1.1 user manual](V1_1_USER_MANUAL.md) for option reference. Their game launch examples are not the first-run offline route.
 
-## 3. Running Unit & Integration Tests
+### Separate clean-checkout acceptance (optional local QA)
 
-### Companion Test Suite
-Runs the current Node test suite (the exact test count is reported by the runner) covering Mineflayer navigation, inventory verification, signed journals, and the typed companion controller:
-```bash
-npm test --prefix companion
-```
+From a **clean** repository root, `python scripts/qa_clean_checkout.py` exports tracked files from HEAD into a new temporary directory, installs cached npm dependencies with network and dependency scripts disabled, runs the test suites, and checks a QA-owner launch guard. Requires an already complete npm cache, Node 22+, Python 3.11+ and Git. A new-machine npm cache can be incomplete. See the [historical run](QA_CLEAN_CHECKOUT_2026-11-02.md): a separate local checkout is not an independent-machine beta.
 
-### Python MCP & Diagnostics Suite
-Runs JSON-RPC 2.0 handshake, tool schema validation, prompt-injection defense, and diagnostic sandbox tests:
-```bash
-python -m unittest discover -s tests -p "*.py"
-```
+### Synthetic diagnostic sandbox
 
-### Disposable clean-checkout acceptance (local QA)
+With the local Python package available (or `PYTHONPATH=src`), `python scripts/qa_diagnostic_sandbox.py --mock` runs two synthetic snapshots through the diagnostic comparison. It is not game or physics evidence.
 
-From a **clean GuiaIA repository**, this command exports tracked Git files from
-`HEAD` into a temporary directory, runs a new cached npm installation with
-network access disabled and dependency scripts disabled, then runs both complete
-test suites and checks that the companion refuses to start without a configured
-QA owner. The temporary checkout is automatically removed on exit:
+## 4. Real Minecraft and Fabric (advanced, explicitly separate)
 
-```bash
-python3 scripts/qa_clean_checkout.py
-```
+Only after reviewing the [security policy](../SECURITY.md), [capability status](FEATURE_STATUS.md) and relevant licenses, use an authorized, disposable isolated server with Java 21 and the version-matched Minecraft Java 1.21.1/Fabric/Cobblemon components required by that specific test. Do not use any existing world, personal server, public multiplayer server, private keys or player accounts for a routine development check.
 
-The command requires Node 22+, Python 3.11+, a complete local npm cache, and
-a clean Git worktree. A first installation on a genuinely new machine may
-need an approved network-enabled dependency download instead. This is a
-**separate local checkout**, not an independent-machine or playable-beta test.
-See [clean-checkout evidence](QA_CLEAN_CHECKOUT_2026-11-02.md).
+The repository includes historical isolated runners for diagnostics, observer/identity bridge, signed delivery and V1.1 game missions. Before using any runner, read its argument parsing and prerequisites; some provision external Java/game/mod artifacts or bind ports and start processes. Review [Fabric observer setup](../fabric-observer/README.md), [observer and diagnostics](WORLD_OBSERVER.md), [signed delivery evidence](VERIFIED_CAPABILITIES.md) and the [V1.1 historical audit](V1_1_TECHNICAL_AUDIT_REPORT.md). A local `--mock` result is not a substitute for these separate tests.
 
----
+For authenticated real operator actions, explicitly arrange identity enrollment, the applicable authorization and witness boundary, and safe isolated recovery before invoking any game-changing action. Do not assume offline usernames establish identity. Stop and review failures, interrupted mutations or unavailable dependencies; do not bypass the guardrails.
 
-## 4. Running the Diagnostic Sandbox
+## 5. Where next?
 
-GuiaIA features an isolated diagnostic assistant that investigates performance degradation, excessive entities, or anomalous chunk state in a disposable staging server without touching production worlds.
-
-### Simulated / Mock Mode (Fast Sanity Check)
-```bash
-python scripts/qa_diagnostic_sandbox.py --mock
-```
-
-### Real Disposable Fabric Sandbox
-Spawns an isolated Fabric instance bound to loopback `127.0.0.1:25595`, reproduces an entity hotspot, performs structured MCP diagnosis, applies sandbox mitigation, and outputs verified before/after metrics:
-```bash
-python scripts/qa_diagnostic_sandbox.py \
-  --launcher "/path/to/fabric-server-launcher.jar" \
-  --fabric-api "/path/to/fabric-api.jar" \
-  --mod "fabric-observer/build/libs/guiaia-world-observer-0.1.0-alpha.1.jar"
-```
-
----
-
-## 5. Running Real Multi-Resource Fabric QA
-
-To verify full multi-resource gather, bounded approach, drop pickup, chest navigation, and dual-resource physical deposit in a disposable Minecraft world:
-```bash
-python scripts/qa_signed_delivery_real_server.py \
-  --launcher "/path/to/fabric-server-launcher.jar" \
-  --fabric-api "/path/to/fabric-api.jar" \
-  --mod "fabric-observer/build/libs/guiaia-world-observer-0.1.0-alpha.1.jar" \
-  --multi-resource
-```
-
-To test crash recovery during transfer (verifying no duplicate item creation and safe halt in `needs_review`):
-```bash
-python scripts/qa_signed_delivery_real_server.py \
-  --launcher "/path/to/fabric-server-launcher.jar" \
-  --fabric-api "/path/to/fabric-api.jar" \
-  --mod "fabric-observer/build/libs/guiaia-world-observer-0.1.0-alpha.1.jar" \
-  --crash-after-deposit
-```
-
----
-
-## 6. Architecture & Security Architecture
-
-1. **Fail-Closed Isolation**: All disposable tests bind to `127.0.0.1` and run inside empty temporary directories. Access to directories with production names (`Teselia`, `production`) is strictly blocked.
-2. **Cryptographic Attestations**: Actions require server-signed Ed25519 tokens from `GuiaIdentityBridge` and fresh live presence challenges.
-3. **Emergency Stop**: The command `"¡Alto!"` / `"Stop"` halts all movement and tasks immediately with Priority 0, without requiring security nonces.
+- [MCP usage](MCP_USAGE.md) for synthetic/local read-only tools.
+- [Architecture](ARCHITECTURE.md) and [schemas](../schemas/v1/) for implementation details.
+- [Capability status](FEATURE_STATUS.md) and [historical evidence](VERIFIED_CAPABILITIES.md) for what has and has not been demonstrated.
+- [Contributing](../CONTRIBUTING.md) to report a problem or improve the project with a scoped reproducible test.
