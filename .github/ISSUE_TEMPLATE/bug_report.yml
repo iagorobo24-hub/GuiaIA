@@ -1,24 +1,54 @@
 name: Bug report
-description: Report a reproducible defect without sharing private worlds or credentials
+description: Report a reproducible defect using sanitized or synthetic data
 title: "bug: "
 labels: ["bug"]
 body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Offline demo / Python MCP
+        - Node companion / dashboard
+        - Fabric observer / lab QA
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence type
+      options:
+        - Synthetic or unit test
+        - Local system test
+        - Authorized disposable real Minecraft QA
+        - Documentation only / not tested
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
-      label: Observed behavior
-      description: What happened and what should have happened?
+      label: Observed and expected behavior
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: Reproduction steps
-      description: Steps with sanitized synthetic data and version information
+      label: Reproduction steps and versions
+      description: Include the commit/release, Python or Node version, OS, and minimal sanitized reproduction. Do not include real world saves, player identities, hostnames, tokens, private keys, or credentials.
     validations:
       required: true
   - type: textarea
     id: verification
     attributes:
-      label: Evidence
-      description: Tests, errors and screenshots with private information redacted
+      label: Sanitized output or test evidence
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report boundary
+      options:
+        - label: I have removed private data and am not reporting a security vulnerability here.
+          required: true

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- A dependency-free, deterministic synthetic MCP demo and an automated regression check; no game, network or credentials required.
+- A bilingual public entry point and explicit capability/evidence status.
+
+### Changed
+- Align setup requirements with package manifests and distinguish local tests from prior real Minecraft QA and production readiness.
+- Document scope boundaries and privacy-safe issue reporting.
+
 ## [1.1.0] - 2026-11-03
 
 ### Added

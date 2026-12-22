@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security and sensitive reports
+    url: https://github.com/iagorobo24-hub/GuiaIA/security/policy
+    about: Do not include private worlds, credentials or exploitable details in public issues. Read the security policy first.
+  - name: Offline demo and scope
+    url: https://github.com/iagorobo24-hub/GuiaIA/blob/main/docs/GETTING_STARTED.md
+    about: Try the reproducible offline example and review the current scope before filing a report.

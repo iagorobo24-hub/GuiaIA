@@ -7,6 +7,8 @@
 
 ---
 
+**Nota de alcance:** manual histórico de laboratorio. Para una primera prueba sin instalar ni abrir Minecraft, usa la [demo offline](GETTING_STARTED.md). Consulta el [estado verificable](FEATURE_STATUS.md) antes de ejecutar el companion. No es una certificación de uso en producción.
+
 ## 1. Novedades y Alcance de GuiaIA V1.1
 
 GuiaIA V1.1 amplía la arquitectura segura y criptográfica de la versión 1.0.0 incorporando 5 bloques funcionales principales:
@@ -50,7 +52,7 @@ GuiaIA V1.1 amplía la arquitectura segura y criptográfica de la versión 1.0.0
 ### Requisitos Previos
 - **Sistema Operativo:** Windows 10/11 (64-bit) o Linux (Ubuntu 22.04+ / Debian 12+).
 - **Node.js:** Versión $\ge 22.0.0$ (requerido para APIs criptográficas modernas y test runner nativo).
-- **Python:** Versión $\ge 3.10$ (recomendado para suites de análisis y esquemas).
+- **Python:** Versión $\ge 3.11$ (recomendado para suites de análisis y esquemas).
 - **Servidor Minecraft:** Java Edition 1.21.1 con Fabric Loader $\ge 0.16.0$ y opcionalmente Cobblemon 1.8.2+.
 
 ### Instalación en Windows

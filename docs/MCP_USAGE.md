@@ -2,7 +2,11 @@
 
 This implementation targets **MCP 2025-11-25 and 2025-06-18** over newline-delimited stdio. The newer 2026-07-28 stateless MCP version has not been tested and is not claimed as supported. MCP clients supporting backward compatibility can fall back to a supported version.
 
-## One-shot smoke test
+## First run (no installation)
+
+From repository root, run `python -I -B examples/offline_demo.py`. This deterministic synthetic demo uses in-memory MCP streams; it is not a real server or gameplay test. See [getting started](GETTING_STARTED.md).
+
+## One-shot smoke test (POSIX shell)
 
 ```sh
 PYTHONPATH=src python3 - <<'PY'

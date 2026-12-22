@@ -1,4 +1,6 @@
-# GuiaIA Companion — first playable QA prototype
+# GuiaIA Companion — laboratory development history
+
+> Current first-run route: [offline demo and getting started](../docs/GETTING_STARTED.md). [Capability status](../docs/FEATURE_STATUS.md) distinguishes the repository's public source release, current tests and historical game QA. The entries below document successive laboratory milestones, not a single current production deployment; references to the original QA CLI apply to `src/cli.js`. The unified `src/cli_v1.js` is a separate developer-preview route. Do not run either on an existing world.
 
 **Not a player-ready or secure multiplayer release.** This experiment uses upstream Mineflayer + mineflayer-pathfinder in **Minecraft Java 1.21.1**, but currently connects **only to a local, disposable offline-mode QA server on 127.0.0.1:25598**.
 
